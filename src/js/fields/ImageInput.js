@@ -12,6 +12,11 @@ cm.define('Com.ImageInput', {
             video: cm._config.fileTypes.video,
             embed: cm._config.fileTypes.embed,
         },
+        extensions: {
+            image: cm._config.fileExtensions.image,
+            video: cm._config.fileExtensions.video,
+            embed: cm._config.fileExtensions.embed,
+        },
         showLabel: true,
         showLink: true,
 
@@ -45,7 +50,7 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
 
         // Init Preview
         if (that.params.preview) {
-            cm.getConstructor(that.params.previewConstructor, function(classConstructor) {
+            cm.getConstructor(that.params.previewConstructor, classConstructor => {
                 that.components.preview = new classConstructor(
                     cm.merge(that.params.previewParams, {
                         node: that.nodes.content.previewButton
@@ -101,7 +106,10 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
         const that = this;
 
         // Clear button
-        that.nodes.content.clearButton = cm.node('button', {type: 'button', classes: ['button', 'button-danger', 'input__button', 'input__button--remove']},
+        that.nodes.content.clearButton = cm.node('button', {
+                type: 'button',
+                classes: ['button', 'button-danger', 'input__button', 'input__button--remove']
+            },
             cm.node('span', that.msg('remove'))
         );
         cm.click.add(that.nodes.content.clearButton, that.clearEventHandler);
@@ -109,7 +117,10 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
 
         // Preview button
         if (that.params.preview) {
-            that.nodes.content.previewButton = cm.node('button', {type: 'button', classes: ['button', 'button-primary', 'input__button', 'input__button--preview']},
+            that.nodes.content.previewButton = cm.node('button', {
+                    type: 'button',
+                    classes: ['button', 'button-primary', 'input__button', 'input__button--preview']
+                },
                 cm.node('span', that.msg('preview'))
             );
             cm.insertFirst(that.nodes.content.previewButton, that.nodes.content.buttonsInner);
@@ -118,7 +129,10 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
         // Local browse button
         if (that.params.local) {
             that.renderLocalInput();
-            that.nodes.content.browseLocal = cm.node('button', {type: 'button', classes: ['button', 'button-primary', 'input__button', 'input__button--browse']},
+            that.nodes.content.browseLocal = cm.node('button', {
+                    type: 'button',
+                    classes: ['button', 'button-primary', 'input__button', 'input__button--browse']
+                },
                 cm.node('span', that.msg('_browse_local'))
             );
             cm.click.add(that.nodes.content.browseLocal, that.browseHandler);
@@ -127,7 +141,10 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
 
         // File manager browse button
         if (that.params.fileManager) {
-            that.nodes.content.browseFileManager = cm.node('button', {type: 'button', classes: ['button', 'button-primary', 'input__button', 'input__button--browse']},
+            that.nodes.content.browseFileManager = cm.node('button', {
+                    type: 'button',
+                    classes: ['button', 'button-primary', 'input__button', 'input__button--browse']
+                },
                 cm.node('span', that.msg('_browse_filemanager'))
             );
             cm.insertFirst(that.nodes.content.browseFileManager, that.nodes.content.buttonsInner);
@@ -135,7 +152,10 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
 
         // File browser browse button
         if (that.params.fileUploader) {
-            that.nodes.content.browseFileUploader = cm.node('button', {type: 'button', classes: ['button', 'button-primary', 'input__button', 'input__button--browse']},
+            that.nodes.content.browseFileUploader = cm.node('button', {
+                    type: 'button',
+                    classes: ['button', 'button-primary', 'input__button', 'input__button--browse']
+                },
                 cm.node('span', that.msg('browse'))
             );
             cm.insertFirst(that.nodes.content.browseFileUploader, that.nodes.content.buttonsInner);
@@ -171,7 +191,7 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
 
     /******* DATA *******/
 
-    classProto.validateValue = function(value){
+    classProto.validateValue = function(value) {
         const that = this;
         const item = that.components.validator.validate(value);
         if (
@@ -204,7 +224,12 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
             cm.clearNode(that.nodes.content.label);
             if (that.params.showLabel) {
                 if (that.params.showLink) {
-                    that.nodes.content.link = cm.node('a', {target: '_blank', href: that.value.url, title: that.msg('open')}, that.value.name);
+                    that.nodes.content.link = cm.node('a', {
+                        target: '_blank',
+                        href: that.value.url,
+                        title: that.msg('open'),
+                        innerText: that.value.name,
+                    });
                 } else {
                     that.nodes.content.link = cm.textNode(that.value.name);
                 }
@@ -224,8 +249,7 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
         const that = this;
 
         // Clear
-        cm.remove(that.nodes.content.image);
-        cm.remove(that.nodes.content.video);
+        cm.remove(that.nodes.content.imageEntry);
 
         // Set
         if (cm.isEmpty(that.value)) {
@@ -239,9 +263,11 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
             cm.removeClass(that.nodes.content.previewButton, 'is-hidden');
             cm.removeClass(that.nodes.content.imageContainer, 'is-default-image');
 
-            if(that.params.types.video.test(that.value.type)) {
+            if (that.isPreviewVideo()) {
                 that.renderPreviewVideo();
-            }else{
+            } else if (that.isPreviewEmbed()) {
+                that.renderPreviewEmbed();
+            } else {
                 that.renderPreviewImage();
             }
         }
@@ -251,54 +277,85 @@ cm.getConstructor('Com.ImageInput', function(classConstructor, className, classP
         const that = this;
 
         // Structure
-        that.nodes.content.image = cm.node('div', {classes: 'descr'});
+        that.nodes.content.imageEntry = cm.node('div', {classes: 'descr'});
 
         // Append
-        cm.appendChild(that.nodes.content.image, that.nodes.content.imageHolder);
+        cm.appendChild(that.nodes.content.imageEntry, that.nodes.content.imageHolder);
     };
 
     classProto.renderPreviewImage = function() {
         const that = this;
 
         // Structure
-        that.nodes.content.image = cm.node('div', {classes: 'descr'});
-        that.nodes.content.image.style.backgroundImage = cm.URLToCSSURL(that.value.url);
+        that.nodes.content.imageEntry = cm.node('div', {classes: 'descr'});
+        that.nodes.content.imageEntry.style.backgroundImage = cm.URLToCSSURL(that.value.url);
 
         // Append
-        cm.appendChild(that.nodes.content.image, that.nodes.content.imageHolder);
+        cm.appendChild(that.nodes.content.imageEntry, that.nodes.content.imageHolder);
     };
 
     classProto.renderPreviewVideo = function() {
         const that = this;
 
         // Structure
-        that.nodes.content.video = cm.node('video', {classes: 'descr', preload: 'none', playsinline: true, controls: false, muted: true, tabindex: -1});
-        that.nodes.content.video.controls = false;
-        that.nodes.content.video.playsinline = true;
-        that.nodes.content.video.playsInline = true;
+        that.nodes.content.imageEntry = cm.node('video', {
+            classes: 'descr',
+            preload: 'none',
+            playsinline: true,
+            controls: false,
+            muted: true,
+            tabindex: -1
+        });
+        that.nodes.content.imageEntry.controls = false;
+        that.nodes.content.imageEntry.playsinline = true;
+        that.nodes.content.imageEntry.playsInline = true;
 
         // Some browsers don't display the first video frame, so we need to enable autoplay
-        that.nodes.content.video.muted = true;
-        that.nodes.content.video.loop = true;
-        that.nodes.content.video.autoplay = true;
+        that.nodes.content.imageEntry.muted = true;
+        that.nodes.content.imageEntry.loop = true;
+        that.nodes.content.imageEntry.autoplay = true;
 
         // And then pause the video after it loads
-        cm.addEvent(that.nodes.content.video, 'loadeddata', function(){
-            that.nodes.content.video.pause();
-        });
-        cm.addEvent(that.nodes.content.video, 'loadedmetadata', function(){
-            that.nodes.content.video.pause();
-        });
-        cm.addEvent(that.nodes.content.video, 'canplay', function(){
-            that.nodes.content.video.pause();
-        });
+        cm.addEvent(that.nodes.content.imageEntry, 'loadeddata', () => that.nodes.content.imageEntry.pause());
+        cm.addEvent(that.nodes.content.imageEntry, 'loadedmetadata', () => that.nodes.content.imageEntry.pause());
+        cm.addEvent(that.nodes.content.imageEntry, 'canplay', () => that.nodes.content.imageEntry.pause());
 
         // Add video source
         that.nodes.content.videoSource = cm.node('source', {src: that.value.url});
-        cm.appendChild(that.nodes.content.videoSource, that.nodes.content.video);
+        cm.appendChild(that.nodes.content.videoSource, that.nodes.content.imageEntry);
 
         // Append
-        cm.appendChild(that.nodes.content.video, that.nodes.content.imageHolder);
+        cm.appendChild(that.nodes.content.imageEntry, that.nodes.content.imageHolder);
+    };
+
+    classProto.renderPreviewEmbed = function() {
+        const that = this;
+        const srcParams = 'toolbar=0&navpanes=0';
+        const src = `${that.value.url}#${srcParams}`;
+
+        // Structure
+        that.nodes.content.imageEntry = cm.node('iframe', {src, classes: 'descr'});
+
+        // Append
+        cm.appendChild(that.nodes.content.imageEntry, that.nodes.content.imageHolder);
+    };
+
+    /******* HELPERS *******/
+
+    classProto.isPreviewVideo = function() {
+        const that = this;
+        const regExp = new RegExp('\\.(' + that.params.extensions.video + ')$', 'gi');
+        return (that.params.name && regExp.test(that.value.name)) ||
+            (that.value.value && /^data:video/gi.test(that.value.value)) ||
+            (that.value.type && that.params.types.video.test(that.value.type));
+    };
+
+    classProto.isPreviewEmbed = function() {
+        const that = this;
+        const regExp = new RegExp('\\.(' + that.params.extensions.embed + ')$', 'gi');
+        return (that.params.name && regExp.test(that.value.name)) ||
+            (that.value.value && /^data:application\/pdf/gi.test(that.value.value)) ||
+            (that.value.type && that.params.types.embed.test(that.value.type));
     };
 });
 

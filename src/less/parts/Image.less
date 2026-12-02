@@ -284,8 +284,8 @@
     &.is-zoom {
         cursor: pointer;
 
-        > a.inner {
-            cursor: pointer;
+        > .inner {
+            cursor: inherit;
         }
 
         &:hover {
@@ -301,8 +301,10 @@
     &.is-zoom {
         cursor: zoom-in;
 
-        > a.inner {
-            cursor: zoom-in;
+        > .inner {
+            > iframe.descr {
+                pointer-events: none;
+            }
         }
     }
 

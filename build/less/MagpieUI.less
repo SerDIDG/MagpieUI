@@ -1,4 +1,4 @@
-/*! ************ MagpieUI v3.164.0 (2026-11-23 15:54) ************ */
+/*! ************ MagpieUI v3.165.0 (2026-12-02 22:57) ************ */
 @charset "UTF-8";/*!
  * animate.css - https://animate.style/
  * Version - 4.1.1
@@ -4645,7 +4645,7 @@ span.CodeMirror-selectedtext { background: none; }
 // /* ******* MAGPIE UI: VARIABLES ******* */
 // /* ************************************************ */
 
-@CmVersion: '3.164.0';
+@CmVersion: '3.165.0';
 @CmProtocol: '';
 
 // /* ******* PATH ******* */
@@ -13283,8 +13283,8 @@ ul.pt__field__hint {
     &.is-zoom {
         cursor: pointer;
 
-        > a.inner {
-            cursor: pointer;
+        > .inner {
+            cursor: inherit;
         }
 
         &:hover {
@@ -13300,8 +13300,10 @@ ul.pt__field__hint {
     &.is-zoom {
         cursor: zoom-in;
 
-        > a.inner {
-            cursor: zoom-in;
+        > .inner {
+            > iframe.descr {
+                pointer-events: none;
+            }
         }
     }
 

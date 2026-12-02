@@ -17,6 +17,7 @@ cm.define('Com.GalleryItem', {
         src: null,
         srcset: [],
         sizes: [],
+        name: null,
         title: null,
         info: null,
         mime: null,
@@ -188,6 +189,7 @@ cm.getConstructor('Com.GalleryItem', function(classConstructor, className, class
         return (that.params.src && regexp.test(that.params.src)) ||
             (that.params.url && regexp.test(that.params.url.pathname)) ||
             (that.params.src && /^data:image/gi.test(that.params.src)) ||
+            (that.params.name && regexp.test(that.params.name)) ||
             (that.params.title && regexp.test(that.params.title)) ||
             (that.params.mime && that.params.types.image.test(that.params.mime)) ||
             that.params.type === 'image';
@@ -199,6 +201,7 @@ cm.getConstructor('Com.GalleryItem', function(classConstructor, className, class
         return (that.params.src && regexp.test(that.params.src)) ||
             (that.params.url && regexp.test(that.params.url.pathname)) ||
             (that.params.src && /^data:video/gi.test(that.params.src)) ||
+            (that.params.name && regexp.test(that.params.name)) ||
             (that.params.title && regexp.test(that.params.title)) ||
             (that.params.mime && that.params.types.video.test(that.params.mime)) ||
             that.params.type === 'video';
