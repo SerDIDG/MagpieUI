@@ -12,6 +12,9 @@ cm.define('Com.TabsetHelper', {
         'onTabHide',
         'onTabHideProcess',
         'onTabHideEnd',
+        'onTabRenderStart',
+        'onTabRender',
+        'onTabRenderEnd',
         'onTabRemoveStart',
         'onTabRemove',
         'onTabRemoveEnd',
@@ -212,6 +215,7 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
                 container: cm.node('li'),
                 link: cm.node('a'),
             },
+            nodes: {},
             callback: null,
             constructor: null,
             constructorParams: {},
@@ -239,6 +243,7 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
         }
 
         // Render tab view
+        that.triggerEvent('onTabRenderStart', item);
         if (that.params.renderTabView) {
             that.renderTabView(item);
         }
@@ -273,6 +278,8 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
             that.items[item.id] = item;
         }
 
+        that.triggerEvent('onTabRender', item);
+        that.triggerEvent('onTabRenderEnd', item);
         return that;
     };
 
@@ -315,7 +322,7 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
         const that = this;
         const item = that.items[id];
         if (item) {
-            that.triggerEvent('onTabRemove', item);
+            that.triggerEvent('onTabRemoveStart', item);
 
             // Set a new active tab if the current active is nominated for remove
             if (item.id === that.current) {
@@ -725,6 +732,28 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
         const item = that.itemsList[index];
         if (item) {
             that.setTab(item.id, params)
+        }
+        return that;
+    };
+
+    classProto.setNext = function(params) {
+        const that = this;
+        const item = that.items[that.current];
+        if (item) {
+            const index = item.index + 1;
+            const next = index === that.itemsList.length ? 0 : index;
+            that.setByIndex(next, params);
+        }
+        return that;
+    };
+
+    classProto.setPrev = function(params) {
+        const that = this;
+        const item = that.items[that.current];
+        if (item) {
+            const index = item.index - 1;
+            const prev = index < 0 ? that.itemsList.length - 1 : index;
+            that.setByIndex(prev, params);
         }
         return that;
     };

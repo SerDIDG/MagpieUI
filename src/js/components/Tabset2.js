@@ -211,13 +211,16 @@ cm.getConstructor('Com.Tabset2', function(classConstructor, className, classProt
 
     classProto.collectTabs = function(){
         var that = this;
-        cm.forEach(that.nodes.tabs, function(item){
-            if(cm.isNode(item.container)){
-                cm.removeClass(item.content, 'active');
-                that.params.items.push(
-                    cm.merge({content: item.container}, that.getNodeDataConfig(item.container))
-                )
-            }
+        cm.forEach(that.nodes.tabs, (item) => {
+            if (!cm.isNode(item.container)) return;
+
+            cm.removeClass(item.content, 'active');
+            that.params.items.push(
+                cm.merge({
+                    nodes: item,
+                    content: item.container,
+                }, that.getNodeDataConfig(item.container))
+            );
         });
     };
 
