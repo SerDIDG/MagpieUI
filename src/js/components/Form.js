@@ -146,20 +146,20 @@ function(params) {
     var render = function() {
         // Structure
         if (that.params.renderStructure) {
-            that.nodes.container = cm.node('div', {'class': 'com__form'},
-                that.nodes.fieldsContainer = cm.node('div', {'class': 'com__form__fields'},
-                    that.nodes.fields = cm.node('div', {'class': 'inner'})
+            that.nodes.container = cm.node('form', {classes: 'com__form'},
+                that.nodes.fieldsContainer = cm.node('div', {classes: 'com__form__fields'},
+                    that.nodes.fields = cm.node('div', {classes: 'inner'})
                 )
             );
 
             // Notifications
-            that.nodes.notifications = cm.node('div', {'class': 'com__form__notifications'});
+            that.nodes.notifications = cm.node('div', {classes: 'com__form__notifications'});
 
             // Buttons
             that.nodes.buttonsSeparator = cm.node('hr');
-            that.nodes.buttonsContainer = cm.node('div', {'class': 'com__form__buttons'},
-                that.nodes.buttons = cm.node('div', {'class': 'pt__buttons'},
-                    that.nodes.buttonsHolder = cm.node('div', {'class': 'inner'})
+            that.nodes.buttonsContainer = cm.node('div', {classes: 'com__form__buttons'},
+                that.nodes.buttons = cm.node('div', {classes: 'pt__buttons'},
+                    that.nodes.buttonsHolder = cm.node('div', {classes: 'inner'})
                 )
             );
             cm.addClass(that.nodes.buttonsContainer, that.params.buttonsContainerClasses);
@@ -175,25 +175,27 @@ function(params) {
         }
 
         // Notifications
-        cm.getConstructor(that.params.notificationsConstructor, function(classConstructor) {
+        cm.getConstructor(that.params.notificationsConstructor, classConstructor => {
             that.components.notifications = new classConstructor(
                 cm.merge(that.params.notificationsParams, {
-                    'container': that.nodes.notifications
+                    container: that.nodes.notifications,
+                    events: {
+                        onAdd: () => {
+                            cm.addClass(that.nodes.notifications, 'is-show', true);
+                        },
+                        onRemove: () => {
+                            if (that.components.notifications.getLength() === 0) {
+                                cm.removeClass(that.nodes.notifications, 'is-show', true);
+                            }
+                        },
+                    },
                 })
             );
-            that.components.notifications.addEvent('onAdd', function() {
-                cm.addClass(that.nodes.notifications, 'is-show', true);
-            });
-            that.components.notifications.addEvent('onRemove', function() {
-                if (that.components.notifications.getLength() === 0) {
-                    cm.removeClass(that.nodes.notifications, 'is-show', true);
-                }
-            });
         });
 
         // Overlay Loader
         if (that.params.showLoader) {
-            cm.getConstructor(that.params.overlayConstructor, function(classConstructor) {
+            cm.getConstructor(that.params.overlayConstructor, classConstructor => {
                 const coverageMap = {
                     fields: that.nodes.fieldsContainer,
                     all: that.nodes.container,
@@ -255,7 +257,7 @@ function(params) {
     };
 
     var renderFieldController = function(params) {
-        cm.getConstructor(params.fieldConstructor, function(classConstructor) {
+        cm.getConstructor(params.fieldConstructor, classConstructor => {
             params.fieldController = params.controller = new classConstructor(params);
             params.inputController = params.constructorController = cm.isFunction(params.fieldController.getController) && params.fieldController.getController();
 
