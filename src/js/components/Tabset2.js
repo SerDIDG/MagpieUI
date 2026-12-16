@@ -228,9 +228,9 @@ cm.getConstructor('Com.Tabset2', function(classConstructor, className, classProt
         var that = this;
 
         // Render structure
-        item.label = that.renderTabLink(item, 'label');
-        item.menu = that.renderTabLink(item, 'menu');
-        item.tab = that.renderTabContent(item);
+        item.label = cm.merge(item.label, that.renderTabLink(item, 'label'));
+        item.menu = cm.merge(item.menu, that.renderTabLink(item, 'menu'));
+        item.tab = cm.merge(item.tab, that.renderTabContent(item));
 
         // Set attributes
         that.setTabLinkAttributes(item, item.label);
@@ -238,18 +238,25 @@ cm.getConstructor('Com.Tabset2', function(classConstructor, className, classProt
         that.setTabContentAttributes(item, item.tab);
 
         // Append
-        cm.appendChild(item.label.container, that.nodes.headerUL);
-        cm.appendChild(item.menu.container, that.nodes.headerMenuUL);
-        cm.appendChild(item.tab.container, that.nodes.contentUL);
+        cm.appendChild(item.label.container, item.label.holder);
+        cm.appendChild(item.menu.container, item.menu.holder);
+        cm.appendChild(item.tab.container, item.tab.holder);
     };
 
     classProto.renderTabContent = function(item){
-        var that = this,
-            nodes = {};
+        const that = this;
+
+        // Get content
+        if (item.content && item.content.tagName === 'LI') {
+            item.content = item.content.childNodes;
+        }
+
         // Structure
+        const nodes = {};
         nodes.container = cm.node('li',
             nodes.inner = cm.node('div', {classes: ['com__tabset__panel', `com__tabset__panel--${item.contentName}`]}, item.content)
         );
+
         return nodes;
     };
 
@@ -262,10 +269,10 @@ cm.getConstructor('Com.Tabset2', function(classConstructor, className, classProt
     };
 
     classProto.renderTabLink = function(item, type){
-        var that = this;
+        const that = this;
 
         // Structure
-        var nodes = {};
+        const nodes = {};
         nodes.container = cm.node('li',
             nodes.link = cm.node('a',
                 nodes.title = cm.node('div', {classes: 'title'})

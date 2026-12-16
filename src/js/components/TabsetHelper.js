@@ -204,14 +204,17 @@ cm.getConstructor('Com.TabsetHelper', function(classConstructor, className, clas
             titleContent: null,
             content: null,
             tab: {
+                holder: that.nodes.contentUL,
                 container: cm.node('li'),
                 inner: cm.node('div'),
             },
             label: {
+                holder: that.nodes.headerUL,
                 container: cm.node('li'),
                 link: cm.node('a'),
             },
             menu: {
+                holder: that.nodes.headerMenuUL,
                 container: cm.node('li'),
                 link: cm.node('a'),
             },
