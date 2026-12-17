@@ -300,21 +300,27 @@ cm.getConstructor('Com.Router', function(classConstructor, className, classProto
         that.current = routeItem;
 
         // Callbacks
-        let constructor;
+        let routeConstructor;
         if (!cm.isEmpty(routeItem.constructor)) {
-            if (cm.isObject(routeItem.constructor)) {
-                cm.forEach(routeItem.constructor, (item, key) => {
-                    if (that.checkRoleAccess(key)) {
-                        constructor = item;
+            if (cm.isArray(routeItem.constructor)) {
+                cm.forEach(routeItem.constructor, (item) => {
+                    if (that.checkRoleAccess(item.access)) {
+                        routeConstructor = item.constructor;
+                    }
+                });
+            } else if (cm.isObject(routeItem.constructor)) {
+                cm.forEach(routeItem.constructor, (constructor, access) => {
+                    if (that.checkRoleAccess(access)) {
+                        routeConstructor = constructor;
                     }
                 });
             } else {
-                constructor = routeItem.constructor;
+                routeConstructor = routeItem.constructor;
             }
         }
 
-        if (constructor) {
-            that.constructRouteController(routeItem, constructor);
+        if (routeConstructor) {
+            that.constructRouteController(routeItem, routeConstructor);
         } else {
             routeItem.onConstruct(routeItem);
             routeItem.callback(routeItem);
@@ -394,10 +400,16 @@ cm.getConstructor('Com.Router', function(classConstructor, className, classProto
 
         let routeRedirect;
         if (!cm.isEmpty(routeItem.redirectTo)) {
-            if (cm.isObject(routeItem.redirectTo)) {
-                cm.forEach(routeItem.redirectTo, (item, role) => {
-                    if (that.checkRoleAccess(role)) {
-                        routeRedirect = item;
+            if (cm.isArray(routeItem.redirectTo)) {
+                cm.forEach(routeItem.redirectTo, (item) => {
+                    if (that.checkRoleAccess(item.access)) {
+                        routeRedirect = item.redirectTo;
+                    }
+                });
+            } else if (cm.isObject(routeItem.redirectTo)) {
+                cm.forEach(routeItem.redirectTo, (redirectTo, access) => {
+                    if (that.checkRoleAccess(access)) {
+                        routeRedirect = redirectTo;
                     }
                 });
             } else {

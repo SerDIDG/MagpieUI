@@ -624,9 +624,7 @@ cm.arrayPrepend = function(a, item, move){
 };
 
 cm.arrayFilter = function(a, items){
-    return a.filter(function(item){
-        return !items.includes(item);
-    });
+    return a.filter(item => !items.includes(item));
 };
 
 cm.arrayJoin = function(a, separator){
